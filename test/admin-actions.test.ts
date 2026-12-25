@@ -55,6 +55,8 @@ before(async () => {
     },
   });
 
+  mock.module('next/link', { defaultExport: () => null }); // a Client Component: Next's bundler handles it in the app
+
   globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const req = new Request(input, init);
     const url = new URL(req.url);

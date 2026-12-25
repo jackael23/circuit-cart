@@ -11,7 +11,7 @@ import type { CartLine, CartView, Category, ProductWithCategory } from '../../ty
 import { loadCatalogPage, loadProductPage, type CatalogPage, type ProductPage, type SearchParams } from '../catalog';
 import { buildCartView } from '../cart/cart';
 import { cleanCartLines } from '../cart/lines';
-import { filtersFromSearchParams, getProductsByIds, listCategories, listFeaturedProducts } from '../queries';
+import { filtersFromSearchParams, getProductsByIds, isAdmin, listCategories, listFeaturedProducts } from '../queries';
 import * as demo from './demo';
 
 export function isDemoMode(): boolean {
@@ -91,4 +91,9 @@ export async function getSignedInUser(): Promise<{ id: string; email: string | n
   if (isDemoMode()) return null;
   const { verifiedUser } = await import('../auth/user');
   return verifiedUser(await db());
+}
+
+/** Only decides if the header shows the Admin link. The /admin pages and actions check the role themselves. */
+export async function canSeeAdminLink(): Promise<boolean> {
+  return isDemoMode() ? false : isAdmin(await db());
 }
