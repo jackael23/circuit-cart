@@ -1,0 +1,37 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
+
+/* Circuit Cart: warm paper, ink black, one electric lime accent. */
+@theme {
+  --color-paper: #f5f4ef;
+  --color-card: #ffffff;
+  --color-ink: #111111;
+  --color-muted: #6b6a64;
+  --color-line: #e3e1d8;
+  --color-volt: #c8f03c;
+  --color-volt-deep: #7fa30f;
+  --color-sale: #e2462c;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, sans-serif;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* faint circuit-board grid used behind product art and the hero */
+.circuit-grid {
+  background-image:
+    linear-gradient(to right, rgb(17 17 17 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(17 17 17 / 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
