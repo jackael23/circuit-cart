@@ -33,7 +33,16 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
 
       <div className="mt-4 grid gap-8 md:grid-cols-2 md:gap-12">
         <div className="rounded-[2rem] bg-card p-3 ring-1 ring-line">
-          <ProductArt categorySlug={product.category.slug} label={product.name} size="lg" />
+          <ProductArt categorySlug={product.category.slug} label={product.name} size="lg" src={product.images[0]} />
+          {product.images.length > 1 && (
+            <ul className="mt-3 grid grid-cols-4 gap-3">
+              {product.images.slice(1).map((url, i) => (
+                <li key={url}>
+                  <ProductArt categorySlug={product.category.slug} label={`${product.name}, photo ${i + 2}`} src={url} />
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         <div className="flex flex-col gap-5">

@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { CartBadge } from "@/components/cart-badge";
-import { getCategories, getSignedInUser, isDemoMode } from "@/lib/shop/store";
+import { canSeeAdminLink, getCategories, getSignedInUser, isDemoMode } from "@/lib/shop/store";
 import { signOut } from "@/app/actions/auth";
 
 export default async function ShopLayout({ children }: LayoutProps<"/">) {
   const demo = isDemoMode();
   const [categories, user] = await Promise.all([getCategories(), getSignedInUser()]);
   let accountCount: number | null = null;
+  let admin = false;
   if (user) {
+    admin = await canSeeAdminLink();
     const { loadCart } = await import("@/lib/cart/server");
     accountCount = (await loadCart())?.itemCount ?? 0;
   }
@@ -44,6 +46,11 @@ export default async function ShopLayout({ children }: LayoutProps<"/">) {
           <nav className="ml-auto flex items-center gap-3 text-sm">
             {user ? (
               <form action={signOut} className="flex items-center gap-3">
+                {admin && (
+                  <Link href="/admin" className="font-medium hover:underline">
+                    Admin
+                  </Link>
+                )}
                 <span className="hidden max-w-40 truncate text-muted md:inline">{user.email}</span>
                 <button className="font-medium hover:underline">Log out</button>
               </form>

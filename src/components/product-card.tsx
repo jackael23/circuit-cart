@@ -12,7 +12,7 @@ export function ProductCard({ product, categorySlug }: { product: Product; categ
       className="group flex flex-col gap-3 rounded-3xl bg-card p-3 ring-1 ring-line transition hover:-translate-y-0.5 hover:ring-ink"
     >
       <div className="relative">
-        <ProductArt categorySlug={categorySlug} label={product.name} />
+        <ProductArt categorySlug={categorySlug} label={product.name} src={product.images[0]} />
         {off !== null && (
           <span className="absolute left-3 top-3 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-volt">Sale −{off}%</span>
         )}

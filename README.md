@@ -37,7 +37,7 @@ so it has the exact shape of `src/types/db.ts`.
 ```
 src/app/(shop)/      storefront pages: home, products, product, cart, login, checkout/success
 src/app/actions/     server actions: cart, auth, checkout (Stripe), admin, shop (guest cart prices)
-src/app/admin/       admin area (layout guard done; pages next)
+src/app/admin/       admin area: dashboard, products, orders
 src/app/api/stripe/  Stripe webhook
 src/components/      UI pieces (product card, art, cart, forms)
 src/lib/shop/        store.ts picks real vs demo data; demo.ts + demo-data.ts for demo mode
@@ -48,8 +48,8 @@ docs/handoffs/       backend notes M1–M5
 
 ## Status (2026-12-11)
 
-- Done: database + RLS (M1), catalog (M2), auth + cart server side (M3), Stripe checkout + webhook (M4), admin logic (M5), Next.js app + storefront UI with demo mode.
-- Next: Supabase project + `npx supabase db push` + seed, Stripe test keys, admin UI, order history page, Vercel deploy, README diagram.
+- Done: database + RLS (M1), catalog (M2), auth + cart server side (M3), Stripe checkout + webhook (M4), admin logic (M5), Next.js app + storefront UI with demo mode, admin UI (dashboard, products, photos, orders).
+- Next: Supabase project + `npx supabase db push` + seed, Stripe test keys, order history page, Vercel deploy, README diagram.
 
 ## Notes
 

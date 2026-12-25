@@ -278,6 +278,51 @@ export async function isAdmin(db: DB): Promise<boolean> {
   return data === true;
 }
 
+export type AdminProductView = 'all' | 'active' | 'hidden' | 'low';
+
+/** Products for /admin, hidden ones included (RLS shows those to admins only). */
+export async function listAdminProducts(
+  db: DB,
+  opts: { q?: string; view?: AdminProductView; page?: number; pageSize?: number; lowStockThreshold?: number } = {},
+): Promise<Paged<ProductWithCategory>> {
+  const pageSize = clampInt(opts.pageSize, 1, 100, 20);
+  const page = clampInt(opts.page, 1, 10_000, 1);
+  let query = db.from('products').select(PRODUCT_WITH_CATEGORY, { count: 'exact' });
+  const tsquery = opts.q ? toPrefixQuery(opts.q) : null;
+  if (tsquery) query = query.textSearch('search', tsquery, { config: 'simple' });
+  if (opts.view === 'active') query = query.eq('is_active', true);
+  if (opts.view === 'hidden') query = query.eq('is_active', false);
+  if (opts.view === 'low') query = query.lte('stock', clampInt(opts.lowStockThreshold, 0, 1000, 5)).order('stock');
+  const { data, error, count } = await query
+    .order('name')
+    .order('id')
+    .range((page - 1) * pageSize, page * pageSize - 1);
+  const total = count ?? 0;
+  const pageCount = Math.ceil(total / pageSize);
+  if (error) {
+    if ((error as { code?: string }).code === 'PGRST103') return { items: [], total, page, pageSize, pageCount }; // past the end
+    throw new QueryError('Could not load products', error);
+  }
+  return { items: data.map(toProduct) as ProductWithCategory[], total, page, pageSize, pageCount };
+}
+
+/** One product for the admin edit page, hidden or not. */
+export async function getAdminProduct(db: DB, id: string): Promise<ProductWithCategory | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data, error } = await db.from('products').select(PRODUCT_WITH_CATEGORY).eq('id', id).maybeSingle();
+  if (error) throw new QueryError('Could not load product', error);
+  return data ? (toProduct(data) as ProductWithCategory) : null;
+}
+
+/** Names of the customers in an order list: user id → full name. */
+export async function getCustomerNames(db: DB, userIds: string[]): Promise<Map<string, string>> {
+  const unique = [...new Set(userIds)];
+  if (unique.length === 0) return new Map();
+  const { data, error } = await db.from('profiles').select('id, full_name').in('id', unique);
+  if (error) throw new QueryError('Could not load customers', error);
+  return new Map(data.flatMap((p) => (p.full_name ? [[p.id, p.full_name] as const] : [])));
+}
+
 export async function listAllOrders(db: DB, opts: { status?: OrderStatus; page?: number; pageSize?: number } = {}) {
   const pageSize = clampInt(opts.pageSize, 1, 100, 20);
   const page = clampInt(opts.page, 1, 10_000, 1);

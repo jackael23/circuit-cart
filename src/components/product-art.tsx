@@ -1,7 +1,7 @@
 /**
  * Placeholder product art (the seed has no photos yet, and we never use real brand images).
- * A tinted circuit-grid panel with a line icon for the category. Swap for <Image> once
- * products have uploaded images (product.images[0]).
+ * A tinted circuit-grid panel with a line icon for the category. When the product has an
+ * uploaded photo (product.images[0], from /admin), that is shown instead.
  */
 const TINTS: Record<string, string> = {
   audio: "#e9e4ff",
@@ -63,7 +63,25 @@ function Icon({ slug }: { slug: string }) {
   }
 }
 
-export function ProductArt({ categorySlug, label, size = "md" }: { categorySlug: string; label: string; size?: "md" | "lg" }) {
+export function ProductArt({
+  categorySlug,
+  label,
+  size = "md",
+  src,
+}: {
+  categorySlug: string;
+  label: string;
+  size?: "md" | "lg";
+  src?: string;
+}) {
+  if (src) {
+    return (
+      <div className="aspect-square w-full overflow-hidden rounded-2xl bg-white">
+        {/* eslint-disable-next-line @next/next/no-img-element -- already small files from our own storage bucket */}
+        <img src={src} alt={label} loading={size === "lg" ? "eager" : "lazy"} className="h-full w-full object-contain" />
+      </div>
+    );
+  }
   return (
     <div
       role="img"
